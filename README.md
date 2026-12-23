@@ -13,3 +13,9 @@ Our robot is using the SDS (Swerve Drive Specialties) MK5n swerve modules with t
 [Foxwizarding](https://github.com/Foxwizarding) - Alexander/Alex  
 [SamKirkum](https://github.com/SamKirkum) - Sam  
 [Becapa](https://github.com/becapa) - Coach Michael  
+
+## Development workflow
+
+- [Student quick start](docs/getting-started.md)
+- [Team workflow](docs/workflow.md)
+- [Vision and autonomous roadmap](docs/vision-autonomous.md)

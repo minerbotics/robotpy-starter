@@ -185,3 +185,9 @@ compile_commands.json
 
 # Python cache
 __pycache__/
+
+# Local Python development
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
