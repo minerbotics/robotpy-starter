@@ -1,5 +1,7 @@
 # Reference material
 
+For beginner videos and exercises, follow the [student learning path](learning/README.md).
+
 Check the installed version before copying an example.
 - RobotPy: https://docs.wpilib.org/en/stable/docs/software/python/
 - RobotPy examples: https://github.com/robotpy/examples

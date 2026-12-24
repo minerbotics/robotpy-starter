@@ -1,5 +1,8 @@
 # Autonomous practice (desktop only)
 
+New to autonomous? Start with [Lesson 6](learning/06-autonomous.md) for the
+concepts, then use this guide for the detailed simulation procedure.
+
 We already use CTRE's AutoBuilder integration; the starter does not implement
 another path follower. The 2026 robot configuration remains in
 `deploy/pathplanner/settings.json`. It is not a validated 2027 configuration.

@@ -1,5 +1,8 @@
 # Student quick start
 
+New to programming? Start with the [student learning path](learning/README.md).
+For step-by-step cloning and editor setup, see [Lesson 3](learning/03-git-and-vscode.md).
+
 Install the official 64-bit Python 3.14, Git and standard VS Code; install the
 WPILib-required Windows VC++ redistributable on Windows. Check current WPILib
 platform support. Python 3.14 is the proposed common desktop baseline, not a
