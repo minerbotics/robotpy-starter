@@ -29,3 +29,23 @@ agents. Ask the mentor if an agent suggests a hardware change; don't upgrade
 vendor or controller packages independently.
 
 If the wrong Python version created .venv, rename it manually and rerun setup.
+
+## macOS troubleshooting
+
+For a Python.org installation, complete the certificate installation if RobotPy
+reports missing SSL certificates:
+
+```bash
+open "/Applications/Python 3.14/Install Certificates.command"
+```
+
+If the official installer cannot write to the Python framework, run that same
+installer with administrator privileges. Do not use sudo for project setup, sync
+or tests and do not disable TLS verification.
+
+Use an up-to-date standard VS Code, not an outdated WPILib-bundled version.
+If imports succeed in the .venv terminal but Pylance marks them unresolved, first
+select the actual .venv Python executable and reload. Where the Python Environments
+integration supplies a folder instead of an executable, try disabling
+`python.useEnvironmentsExtension` in user settings, reload and reselect the interpreter.
+Do not commit a Mac-only executable path.

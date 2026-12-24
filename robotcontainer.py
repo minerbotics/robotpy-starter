@@ -7,168 +7,100 @@
 import commands2
 from commands2 import cmd
 from commands2.button import CommandXboxController, Trigger
-from commands2.sysid import SysIdRoutine
-import constants
-
-from generated.tuner_constants import TunerConstants
-from telemetry import Telemetry
-
 from phoenix6 import swerve
 from wpilib import DriverStation, SendableChooser, SmartDashboard
 from wpimath.geometry import Rotation2d
 from wpimath.units import rotationsToRadians
 
-from subsystems.fuel_subsystem import FuelSubsystem
-from subsystems.elevator_subsystem import ElevatorSubsystem
-
-from pathplannerlib.auto import NamedCommands, AutoBuilder
-from pathplannerlib.controller import PPLTVController
-from pathplannerlib.config import RobotConfig
-
+from constants import OperatorConstants
+from generated.tuner_constants import TunerConstants
+from telemetry import Telemetry
 
 
 class RobotContainer:
-    """
-    This class is where the bulk of the robot should be declared. Since Command-based is a
-    "declarative" paradigm, very little robot logic should actually be handled in the :class:`.Robot`
-    periodic methods (other than the scheduler calls). Instead, the structure of the robot (including
-    subsystems, commands, and button mappings) should be declared here.
-    """
+    """Construct the drivetrain, driver controls and autonomous chooser."""
 
     def __init__(self) -> None:
-        self._max_speed = (
-            1.0 * TunerConstants.speed_at_12_volts
-        )  # speed_at_12_volts desired top speed
-        self._max_angular_rate = rotationsToRadians(
-            0.75
-        )  # 3/4 of a rotation per second max angular velocity
+        # Preserve the calibrated 2026 drivetrain's drive envelope.
+        self._max_speed = TunerConstants.speed_at_12_volts
+        self._max_angular_rate = rotationsToRadians(0.75)
 
-        # Setting up bindings for necessary control of the swerve drive platform
         self._drive = (
             swerve.requests.FieldCentric()
             .with_deadband(self._max_speed * 0.1)
-            .with_rotational_deadband(
-                self._max_angular_rate * 0.1
-            )  # Add a 10% deadband
+            .with_rotational_deadband(self._max_angular_rate * 0.1)
             .with_drive_request_type(
                 swerve.SwerveModule.DriveRequestType.OPEN_LOOP_VOLTAGE
-            )  # Use open-loop control for drive motors
+            )
         )
+        self._idle = swerve.requests.Idle()
         self._brake = swerve.requests.SwerveDriveBrake()
         self._point = swerve.requests.PointWheelsAt()
 
         self._logger = Telemetry(self._max_speed)
-
-        self._ball_subsystem = FuelSubsystem()
-
-        self._climb_subsystem = ElevatorSubsystem()
-
-        self._driver = CommandXboxController(constants.OperatorConstants._driver_controller)
-        self._operator = CommandXboxController(constants.OperatorConstants._operator_controller)
-
+        self._driver = CommandXboxController(OperatorConstants.DRIVER_CONTROLLER)
         self.drivetrain = TunerConstants.create_drivetrain()
 
-        NamedCommands.registerCommand('launch', self._ball_subsystem.runEnd(self._ball_subsystem.launch, self._ball_subsystem.stop).withTimeout(5.0))
-        NamedCommands.registerCommand('intake', self._ball_subsystem.runEnd(self._ball_subsystem.intake, self._ball_subsystem.stop).withTimeout(2.0))
+        # Explicit safe baseline: no season-specific trajectories are installed.
+        # AutoBuilder is still configured by CommandSwerveDrivetrain.
+        self._autoChooser = SendableChooser()
+        self._autoChooser.setDefaultOption("Do nothing", cmd.none())
+        SmartDashboard.putData("Auto Mode:", self._autoChooser)
 
-        self._autoChooser = AutoBuilder.buildAutoChooser('Drive shoot')
-
-        # Configure the button bindings
         self.configureButtonBindings()
-
-        SmartDashboard.putData('Auto Mode:', self._autoChooser)
-
-    def configureButtonBindings(self) -> None:
-        """
-        Use this method to define your button->command mappings. Buttons can be created by
-        instantiating a :GenericHID or one of its subclasses (Joystick or XboxController),
-        and then passing it to a JoystickButton.
-        """
-
-        self._operator.leftBumper().whileTrue(
-            self._ball_subsystem.runEnd(
-                self._ball_subsystem.intake, self._ball_subsystem.stop
-            )
-        )
-
-        self._operator.rightBumper().whileTrue(
-            self._ball_subsystem.runEnd(self._ball_subsystem.launch, self._ball_subsystem.stop)
-        )
-
-        self._operator.b().whileTrue(
-            self._ball_subsystem.runEnd(self._ball_subsystem.eject, self._ball_subsystem.stop)
-        )
-
-        self._operator.y().whileTrue(
-            self._climb_subsystem.runEnd(
-                self._climb_subsystem.up, self._climb_subsystem.stop
-            )
-        )
-
-        self._operator.a().whileTrue(
-            self._climb_subsystem.runEnd(
-                self._climb_subsystem.down, self._climb_subsystem.stop
-            )
-        )
-
-        # Note that X is defined as forward according to WPILib convention,
-        # and Y is defined as to the left according to WPILib convention.
-        self.drivetrain.setDefaultCommand(
-            # Drivetrain will execute this command periodically
-            self.drivetrain.apply_request(
-                lambda: (
-                    self._drive.with_velocity_x(
-                        -self._driver.getLeftY() * self._max_speed
-                    )  # Drive forward with negative Y (forward)
-                    .with_velocity_y(
-                        -self._driver.getLeftX() * self._max_speed
-                    )  # Drive left with negative X (left)
-                    .with_rotational_rate(
-                        -self._driver.getRightX() * self._max_angular_rate
-                    )  # Drive counterclockwise with negative X (left)
-                )
-            )
-        )
-
-        # Idle while the robot is disabled. This ensures the configured
-        # neutral mode is applied to the drive motors while disabled.
-        idle = swerve.requests.Idle()
-        Trigger(DriverStation.isDisabled).whileTrue(
-            self.drivetrain.apply_request(lambda: idle).ignoringDisable(True)
-        )
-
-        self._driver.a().whileTrue(self.drivetrain.apply_request(lambda: self._brake))
-        self._driver.b().whileTrue(
-            self.drivetrain.apply_request(
-                lambda: self._point.with_module_direction(
-                    Rotation2d(-self._driver.getLeftY(), -self._driver.getLeftX())
-                )
-            )
-        )
-
-        # Run SysId routines when holding back/start and X/Y.
-        # Note that each routine should be run exactly once in a single log.
-        (self._driver.back() & self._driver.y()).whileTrue(
-            self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.kForward)
-        )
-        (self._driver.back() & self._driver.x()).whileTrue(
-            self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.kReverse)
-        )
-        (self._driver.start() & self._driver.y()).whileTrue(
-            self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.kForward)
-        )
-        (self._driver.start() & self._driver.x()).whileTrue(
-            self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.kReverse)
-        )
-
-        # reset the field-centric heading on left bumper press
-        self._driver.leftBumper().onTrue(
-            self.drivetrain.runOnce(self.drivetrain.seed_field_centric)
-        )
-
         self.drivetrain.register_telemetry(
             lambda state: self._logger.telemeterize(state)
         )
 
-    def getAutonomousCommand(self) -> commands2.Command:
+    def _driver_request(self) -> swerve.requests.SwerveRequest:
+        """Only honor joystick inputs in enabled teleop."""
+        if not DriverStation.isTeleopEnabled():
+            return self._idle
+
+        # WPILib axes: X forward, Y left, positive rotation counterclockwise.
+        return (
+            self._drive.with_velocity_x(-self._driver.getLeftY() * self._max_speed)
+            .with_velocity_y(-self._driver.getLeftX() * self._max_speed)
+            .with_rotational_rate(-self._driver.getRightX() * self._max_angular_rate)
+        )
+
+    def _idle_on_end(self, command: commands2.Command) -> commands2.Command:
+        """Release the drivetrain in a neutral request when a manual command ends."""
+        return command.finallyDo(lambda interrupted: self.drivetrain.set_control(self._idle))
+
+    def configureButtonBindings(self) -> None:
+        """Bind driver-only actions; season-specific operator actions belong later."""
+        teleop = Trigger(DriverStation.isTeleopEnabled)
+
+        self.drivetrain.setDefaultCommand(
+            self._idle_on_end(self.drivetrain.apply_request(self._driver_request))
+        )
+
+        # While disabled, apply the configured motor neutral mode.
+        Trigger(DriverStation.isDisabled).whileTrue(
+            self.drivetrain.apply_request(lambda: self._idle).ignoringDisable(True)
+        )
+
+        (teleop & self._driver.a()).whileTrue(
+            self._idle_on_end(self.drivetrain.apply_request(lambda: self._brake))
+        )
+        (teleop & self._driver.b()).whileTrue(
+            self._idle_on_end(
+                self.drivetrain.apply_request(
+                    lambda: self._point.with_module_direction(
+                        Rotation2d(-self._driver.getLeftY(), -self._driver.getLeftX())
+                    )
+                )
+            )
+        )
+
+        (teleop & self._driver.leftBumper()).onTrue(
+            self.drivetrain.runOnce(self.drivetrain.seed_field_centric)
+        )
+
+        # SysId routines remain available in the drivetrain source, but are not
+        # assigned to a normal driver button. A mentor can configure a dedicated
+        # supervised diagnostic workflow if characterization is needed.
+
+    def getAutonomousCommand(self) -> commands2.Command | None:
         return self._autoChooser.getSelected()
