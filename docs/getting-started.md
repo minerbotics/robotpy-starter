@@ -20,6 +20,8 @@ python3.14 scripts/dev.py setup
 Then select .venv via Python: Select Interpreter. Use Tasks: Run Task in VS Code
 for simulation, testing, linting or checking everything. RobotPy's test runner
 loads the pyfrc fixtures; generic pytest discovery is disabled initially.
+Follow [Autonomous practice](autonomous-practice.md) for your first simulated
+autonomous run and AdvantageScope visualization.
 Setup only installs desktop packages; the sync task is separate and should be run
 with mentor approval against the correct release. No deployment task exists.
 

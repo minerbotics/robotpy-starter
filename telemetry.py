@@ -1,4 +1,5 @@
 from ntcore import NetworkTableInstance
+from pathplannerlib.logging import PathPlannerLogging
 from phoenix6 import SignalLogger, swerve, units
 from wpilib import Color, Color8Bit, Mechanism2d, MechanismLigament2d, SmartDashboard
 from wpimath.geometry import Pose2d
@@ -28,6 +29,13 @@ class Telemetry:
         self._drive_module_positions = self._drive_state_table.getStructArrayTopic("ModulePositions", SwerveModulePosition).publish()
         self._drive_timestamp = self._drive_state_table.getDoubleTopic("Timestamp").publish()
         self._drive_odometry_frequency = self._drive_state_table.getDoubleTopic("OdometryFrequency").publish()
+
+        # PathPlanner target and planned path for live visualization.
+        self._auto_table = self._inst.getTable("Auto")
+        self._auto_target = self._auto_table.getStructTopic("TargetPose", Pose2d).publish()
+        self._auto_path = self._auto_table.getStructArrayTopic("ActivePath", Pose2d).publish()
+        PathPlannerLogging.setLogTargetPoseCallback(self._auto_target.set)
+        PathPlannerLogging.setLogActivePathCallback(self._auto_path.set)
 
         # Robot pose for field positioning
         self._table = self._inst.getTable("Pose")

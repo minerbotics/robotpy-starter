@@ -1,6 +1,8 @@
 # Vision and autonomous roadmap
 
-This is planned work, not an implemented feature.
+The [desktop autonomous practice routine](autonomous-practice.md) and live path
+telemetry are implemented. The remaining roadmap is planned work; vision and
+obstacle-aware navigation are not enabled yet.
 
 1. Validate 2027 drivetrain/odometry migration and desktop simulation.
 2. Confirm Limelight model/firmware; measure the mounting transform and field layout.

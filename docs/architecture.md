@@ -19,7 +19,9 @@ Use the existing drivetrain, not a parallel implementation.
 ## Autonomous and field assets
 
 AutoBuilder remains configured by the drivetrain; the explicit chooser defaults
-to Do nothing. Joystick requests use Idle outside enabled teleop. No old paths
+to Do nothing. A simulation-only practice routine follows a one-meter path,
+with fixed coordinates and timeout; see [Autonomous practice](autonomous-practice.md).
+Joystick requests use Idle outside enabled teleop. No old paths
 or navgrid remain. At kickoff create the new field assets and validate obstacle
 geometry before adding/selecting autonomous routines. PathPlanner may fall back
 to an empty/default navgrid when one is missing; this is **not** safe navigation
