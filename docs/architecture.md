@@ -21,11 +21,13 @@ Use the existing drivetrain, not a parallel implementation.
 AutoBuilder remains configured by the drivetrain; the explicit chooser defaults
 to Do nothing. A simulation-only practice routine follows a one-meter path,
 with fixed coordinates and timeout; see [Autonomous practice](autonomous-practice.md).
+Two separate simulation-only navigation exercises inject padded synthetic
+obstacles at runtime; they are not available if a season navgrid exists.
 Joystick requests use Idle outside enabled teleop. No old paths
 or navgrid remain. At kickoff create the new field assets and validate obstacle
 geometry before adding/selecting autonomous routines. PathPlanner may fall back
 to an empty/default navgrid when one is missing; this is **not** safe navigation
-data. Do not enable pathfinding until the real season grid is verified.
+data. Do not enable competition pathfinding until the real season grid is verified.
 
 To add autos, use AutoBuilder.buildAutoChooser() after creating the season's
 autos directory and validating its contents, or register reviewed routines

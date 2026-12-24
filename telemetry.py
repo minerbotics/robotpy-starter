@@ -84,6 +84,18 @@ class Telemetry:
         for i, module_mechanism in enumerate(self._module_mechanisms):
             SmartDashboard.putData(f"Module {i}", module_mechanism)
 
+    def publish_practice_map(
+        self, obstacle: list[Pose2d], clearance: list[Pose2d], goals: list[Pose2d]
+    ) -> None:
+        """Publish synthetic geometry only when the simulator enables the exercise."""
+        table = self._inst.getTable("Practice")
+        self._practice_obstacle = table.getStructArrayTopic("Obstacle", Pose2d).publish()
+        self._practice_clearance = table.getStructArrayTopic("Clearance", Pose2d).publish()
+        self._practice_goals = table.getStructArrayTopic("Goals", Pose2d).publish()
+        self._practice_obstacle.set(obstacle)
+        self._practice_clearance.set(clearance)
+        self._practice_goals.set(goals)
+
     def telemeterize(self, state: swerve.SwerveDrivetrain.SwerveDriveState):
         """
         Accept the swerve drive state and telemeterize it to SmartDashboard and SignalLogger.

@@ -1,7 +1,8 @@
 # Vision and autonomous roadmap
 
 The [desktop autonomous practice routine](autonomous-practice.md) and live path
-telemetry are implemented. The remaining roadmap is planned work; vision and
+telemetry are implemented, along with a simulation-only synthetic obstacle
+exercise. The remaining roadmap is planned work; vision and competition
 obstacle-aware navigation are not enabled yet.
 
 1. Validate 2027 drivetrain/odometry migration and desktop simulation.
