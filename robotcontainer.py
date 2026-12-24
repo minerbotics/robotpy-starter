@@ -8,10 +8,11 @@ import commands2
 from commands2 import cmd
 from commands2.button import CommandXboxController, Trigger
 from phoenix6 import swerve
-from wpilib import DriverStation, SendableChooser, SmartDashboard
+from wpilib import DriverStation, RobotBase, SendableChooser, SmartDashboard
 from wpimath.geometry import Rotation2d
 from wpimath.units import rotationsToRadians
 
+from commands.autonomous import simulation_practice_auto
 from constants import OperatorConstants
 from generated.tuner_constants import TunerConstants
 from telemetry import Telemetry
@@ -45,6 +46,10 @@ class RobotContainer:
         # AutoBuilder is still configured by CommandSwerveDrivetrain.
         self._autoChooser = SendableChooser()
         self._autoChooser.setDefaultOption("Do nothing", cmd.none())
+        if RobotBase.isSimulation():
+            self._autoChooser.addOption(
+                "SIM ONLY - Drive one meter", simulation_practice_auto(self.drivetrain)
+            )
         SmartDashboard.putData("Auto Mode:", self._autoChooser)
 
         self.configureButtonBindings()
