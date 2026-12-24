@@ -89,7 +89,13 @@ instead ask PathPlanner's LocalADStar planner to compute a route at runtime.
 Navigation requests a maximum 1 m/s speed and 1 m/s² acceleration, zero goal
 end velocity, and has a twelve-second timeout. The automated desktop test
 checks an arrival tolerance of 0.5 m; this is **navigation**, not precision
-scoring alignment. A finished command or timeout alone does not indicate
+scoring alignment. PathPlanner finishes a trajectory according to its planned
+time, so the practice routine holds zero requested chassis speeds briefly, checks the
+measured distance to the goal, and replans once if it is still outside 0.5 m.
+The entire sequence, including the retry, shares the same twelve-second
+timeout and uses the same padded obstacle. The SmartDashboard
+`Practice Navigation Result` value reports Running, Arrived, Not arrived,
+or Cancelled. A timeout or a finished command alone does not indicate
 successful arrival.
 
 The obstacle is a synthetic planning constraint and visual overlay, **not a
