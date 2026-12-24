@@ -5,7 +5,6 @@
 # the WPILib BSD license file in the root directory of this project.
 #
 
-import wpilib
 import commands2
 import typing
 
@@ -47,11 +46,7 @@ class MyRobot(commands2.TimedCommandRobot):
         SmartDashboard integrated updating."""
 
         self._time_and_joystick_replay.update()
-        # Runs the Scheduler.  This is responsible for polling buttons, adding newly-scheduled
-        # commands, running already-scheduled commands, removing finished or interrupted commands,
-        # and running subsystem periodic() methods.  This must be called from the robot's periodic
-        # block in order for anything in the Command-based framework to work.
-        commands2.CommandScheduler.getInstance().run()
+        # TimedCommandRobot already runs the command scheduler once per period.
 
     def disabledInit(self) -> None:
         """This function is called once each time the robot enters Disabled mode."""
@@ -79,6 +74,7 @@ class MyRobot(commands2.TimedCommandRobot):
         # this line or comment it out.
         if self.autonomousCommand:
             commands2.CommandScheduler.getInstance().cancel(self.autonomousCommand)
+            self.autonomousCommand = None
 
     def teleopPeriodic(self) -> None:
         """This function is called periodically during operator control"""

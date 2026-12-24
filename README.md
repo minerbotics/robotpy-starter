@@ -1,21 +1,44 @@
-# 2026-Rebuilt
+# Minerbotics RobotPy starter
 
-## Python
+Reusable, game-independent swerve robot for FIRST Robotics Competition Team 4827,
+derived from our [2026-Rebuilt robot](https://github.com/minerbotics/2026-Rebuilt).
 
-This is our teams first year uses Python for our robot code. All previous years used Java. We are using the Command2 framework rather than MagicBot framework because CTRE uses the Command2 framework when generating the swerve code and we want to remain consistent. This also more closely resembles our Java code from seasons past. 
+## Current baseline
 
-## Phoenix Tuner Swerve Generator
+- RobotPy commands2 and CTRE Phoenix 6.
+- SDS MK5n swerve drivetrain with Kraken motors; CTRE Tuner X generated framework.
+- Field-centric driver controls, native odometry, telemetry and desktop simulation.
+- PathPlanner AutoBuilder configured; autonomous defaults to **Do nothing**.
+- No game-specific mechanisms, field navgrid, or autonomous paths.
+- 2026 desktop dependency baseline; not yet migrated to 2027 Systemcore.
 
-Our robot is using the SDS (Swerve Drive Specialties) MK5n swerve modules with the Kraken X60 drive motors. This allowed us to use the Phoenix Tuner X Swerve Project Generator.  Our robot is based on the kitbot, but in addition to upgrading the drivetrain to swerve, it uses CTRE Talon FXS motor controllers with Rev NEO motors for each of the other subsystems (fuel and elevator).
+Drive calibration and PathPlanner robot settings are inherited from the 2026
+robot and must be verified against each season's hardware before deployment.
+This starter is intended for desktop simulation pending the migration and human
+hardware validation.
 
-## Contributing Team Members
+## Driver controls (enabled teleop only)
 
-[Foxwizarding](https://github.com/Foxwizarding) - Alexander/Alex  
-[SamKirkum](https://github.com/SamKirkum) - Sam  
-[Becapa](https://github.com/becapa) - Coach Michael  
+| Control | Action |
+| --- | --- |
+| Left stick | Field-relative translation |
+| Right stick X | Rotation |
+| A (hold) | Swerve brake |
+| B (hold) | Point wheels toward left stick |
+| Left bumper | Seed field-centric heading |
 
-## Development workflow
+The operator controller port is reserved. No normal driver SysId bindings.
+Autonomous and disabled modes ignore manual joystick input.
+
+## Development
 
 - [Student quick start](docs/getting-started.md)
 - [Team workflow](docs/workflow.md)
+- [Architecture](docs/architecture.md)
 - [Vision and autonomous roadmap](docs/vision-autonomous.md)
+
+## Original 2026 contributors
+
+[Foxwizarding](https://github.com/Foxwizarding) — Alexander/Alex  
+[SamKirkum](https://github.com/SamKirkum) — Sam  
+[Becapa](https://github.com/becapa) — Coach Michael
