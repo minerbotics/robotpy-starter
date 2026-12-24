@@ -59,10 +59,54 @@ small amount in simulation, predict the result, and update the test expectation.
 Run `scripts/dev.py check` before submitting a PR. Never test these practice
 coordinates on a physical robot.
 
-## Next: season paths and obstacle-aware navigation
+## Pathfinding practice (desktop only)
 
-The practice route follows a known free-space line; it does not perform
-obstacle avoidance. Pathfinding stays disabled until kickoff and validation of
-the season navgrid, starting poses, obstacle clearance, and robot dimensions.
-PathPlanner may silently use an empty fallback grid if the file is missing.
+The one-meter route follows a predetermined line. The two navigation exercises
+instead ask PathPlanner's LocalADStar planner to compute a route at runtime.
+
+1. Leave the simulator disabled and select **SIM ONLY - Navigate east** or
+   **SIM ONLY - Navigate northeast**.
+2. In AdvantageScope, keep Robot, ActivePath (Trajectory), and TargetPose (Ghost).
+   Add these additional topics to the 2D Field tab:
+
+   | Topic | Display type |
+   | --- | --- |
+   | `/Practice/Obstacle` | Trajectory |
+   | `/Practice/Clearance` | Trajectory |
+   | `/Practice/Goals` | Ghost |
+
+   Use distinct colors for the obstacle outline and its clearance outline.
+3. Enable Autonomous. The robot resets to (2.0, 3.5), then plans around the
+   synthetic rectangle (3.5, 3.0) to (4.0, 4.0) and its 0.8 m practice padding.
+   The goal positions are (5.8, 3.5) and (5.8, 5.5), in meters.
+4. Watch how the active path goes around the obstacle. Verify the robot
+   reaches the neighborhood of its destination, then disable and repeat.
+5. Interrupt a run by disabling. It should cancel and return to Idle.
+
+Navigation requests a maximum 1 m/s speed and 1 m/s² acceleration, zero goal
+end velocity, and has a twelve-second timeout. The automated desktop test
+checks an arrival tolerance of 0.5 m; this is **navigation**, not precision
+scoring alignment. A finished command or timeout alone does not indicate
+successful arrival.
+
+The obstacle is a synthetic planning constraint and visual overlay, **not a
+physics collision body**. The planner uses the library's otherwise empty
+desktop grid intentionally, and receives the padded obstacle via its dynamic
+obstacle API. No fake season navgrid is installed. These two options are
+unavailable on real hardware and when a season navgrid exists; restart the
+simulator after changing grid assets. The synthetic padding is not a verified
+robot safety clearance. The test samples the simulated center of the robot;
+it cannot certify real-world collision avoidance.
+
+Student exercise: explain why the path is not straight, why the padded
+rectangle is larger than the obstacle, and why reaching the destination's
+neighborhood is different from final alignment.
+
+## Next: season navigation
+
+Competition pathfinding stays disabled until the new season navgrid, robot
+footprint, starting poses, obstacle clearance, and target coordinates have been
+verified. PathPlanner may silently use an empty fallback grid if the file is
+missing; that is not safe competition data. See the
+[PathPlanner navgrid editor](https://pathplanner.dev/gui-navigation-grid-editor.html).
 Do not mistake a successful desktop run for evidence of collision safety.

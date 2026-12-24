@@ -13,6 +13,7 @@ from wpimath.geometry import Rotation2d
 from wpimath.units import rotationsToRadians
 
 from commands.autonomous import simulation_practice_auto
+from commands import sim_pathfinding
 from constants import OperatorConstants
 from generated.tuner_constants import TunerConstants
 from telemetry import Telemetry
@@ -49,6 +50,16 @@ class RobotContainer:
         if RobotBase.isSimulation():
             self._autoChooser.addOption(
                 "SIM ONLY - Drive one meter", simulation_practice_auto(self.drivetrain)
+            )
+        if sim_pathfinding.available():
+            for name, goal in sim_pathfinding.GOALS.items():
+                self._autoChooser.addOption(
+                    name, sim_pathfinding.practice_navigation(self.drivetrain, goal)
+                )
+            self._logger.publish_practice_map(
+                sim_pathfinding.outline(sim_pathfinding.OBSTACLE_MIN, sim_pathfinding.OBSTACLE_MAX),
+                sim_pathfinding.outline(sim_pathfinding.CLEARANCE_MIN, sim_pathfinding.CLEARANCE_MAX),
+                list(sim_pathfinding.GOALS.values()),
             )
         SmartDashboard.putData("Auto Mode:", self._autoChooser)
 
