@@ -1,0 +1,135 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Robot: Setup desktop environment",
+      "type": "process",
+      "command": "python3.14",
+      "args": [
+        "scripts/dev.py",
+        "setup"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3.14",
+          "scripts/dev.py",
+          "setup"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Robot: Sync controller dependencies",
+      "type": "process",
+      "command": "python3.14",
+      "args": [
+        "scripts/dev.py",
+        "sync"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3.14",
+          "scripts/dev.py",
+          "sync"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Robot: Simulate",
+      "type": "process",
+      "command": "python3.14",
+      "args": [
+        "scripts/dev.py",
+        "sim"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3.14",
+          "scripts/dev.py",
+          "sim"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Robot: Run tests",
+      "type": "process",
+      "command": "python3.14",
+      "args": [
+        "scripts/dev.py",
+        "test"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3.14",
+          "scripts/dev.py",
+          "test"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Robot: Lint",
+      "type": "process",
+      "command": "python3.14",
+      "args": [
+        "scripts/dev.py",
+        "lint"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3.14",
+          "scripts/dev.py",
+          "lint"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Robot: Check everything",
+      "type": "process",
+      "command": "python3.14",
+      "args": [
+        "scripts/dev.py",
+        "check"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3.14",
+          "scripts/dev.py",
+          "check"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    }
+  ]
+}

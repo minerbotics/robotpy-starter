@@ -1,0 +1,7 @@
+target-version = "py314"
+line-length = 100
+extend-exclude = ["generated", ".venv"]
+
+[lint]
+# Conservative baseline for inherited code. Expand in a dedicated PR.
+select = ["F63", "F7", "F82"]
