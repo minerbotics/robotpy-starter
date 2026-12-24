@@ -28,7 +28,7 @@ Autonomous is composed of actions, just like teleop commands. A **pose** describ
 
 4. Explain why the obstacle's clearance buffer is larger than the obstacle itself, and why navigation to the general vicinity of a target is not precise alignment.
 
-5. Disable during a run. Check that the command cancels.
+5. Check SmartDashboard's `Practice Navigation Result` after a run: Arrived means the pose was within 0.5 m of the goal when the routine finished. Not arrived means it did not reach that tolerance. Disable during a run and check that the command cancels.
 
 The obstacle is a planning constraint, not a physics collision body. All practice routines are simulator-only. Competition navigation is not enabled until a mentor verifies the real season navgrid, field geometry and hardware.
 
