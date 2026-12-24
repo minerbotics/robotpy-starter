@@ -3,13 +3,20 @@
 Reusable, game-independent swerve robot for FIRST Robotics Competition Team 4827,
 derived from our [2026-Rebuilt robot](https://github.com/minerbotics/2026-Rebuilt).
 
+## New to robot programming?
+
+Start with the [student learning path](docs/learning/README.md). It takes you
+from your first Python program to simulation, autonomous and your first pull
+request. Skip steps when you can demonstrate their checkpoints.
+
 ## Current baseline
 
 - RobotPy commands2 and CTRE Phoenix 6.
 - SDS MK5n swerve drivetrain with Kraken motors; CTRE Tuner X generated framework.
 - Field-centric driver controls, native odometry, telemetry and desktop simulation.
 - PathPlanner AutoBuilder configured; autonomous defaults to **Do nothing**.
-- No game-specific mechanisms, field navgrid, or autonomous paths.
+- No game-specific mechanisms, field navgrid, or competition autonomous paths.
+- Simulation-only one-meter path and synthetic obstacle-navigation exercises.
 - 2026 desktop dependency baseline; not yet migrated to 2027 Systemcore.
 
 Drive calibration and PathPlanner robot settings are inherited from the 2026
